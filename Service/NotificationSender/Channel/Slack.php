@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace MageSuite\NotificationDashboardSlack\Service\NotificationSender\Channel;
 
 class Slack
 {
-    const SLACK_HERE_PREFIX = '<!here>';
+    protected const SLACK_HERE_PREFIX = '<!here>';
+    protected const CONNECTION_TIMEOUT = 30;
 
     protected \GuzzleHttp\ClientFactory $clientFactory;
 
@@ -64,7 +67,10 @@ class Slack
             }
 
             try {
-                $client->post($webhookUrl, ['body' => $this->serializer->serialize(array_filter($payload))]);
+                $client->post($webhookUrl, [
+                    'timeout' => self::CONNECTION_TIMEOUT,
+                    'body' => $this->serializer->serialize(array_filter($payload))
+                ]);
 
                 if ($this->configuration->isDebugModeEnabled()) {
                     $this->logger->info(sprintf('Slack notification payload: %s', var_export($payload, true)));
